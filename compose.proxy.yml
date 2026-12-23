@@ -1,0 +1,5 @@
+services:
+  cms:
+    ports: !override ["127.0.0.1:8080:8000"]
+    # The host proxy must replace, never append, the X-Forwarded-For header.
+    command: ["python","-m","uvicorn","cms.main:app","--host","0.0.0.0","--port","8000","--proxy-headers","--forwarded-allow-ips=*"]

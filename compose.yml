@@ -1,0 +1,56 @@
+x-image: &image
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+services:
+  init:
+    <<: *image
+    image: python:3.12-slim
+    cap_add: [CHOWN]
+    command: ["python", "/init.py"]
+    volumes:
+      - ./cms/init.py:/init.py:ro
+      - credentials:/run/cms
+      - pgadmin:/run/pgadmin
+  db:
+    image: postgres:17
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_DB: cms
+      POSTGRES_PASSWORD_FILE: /run/pgadmin/admin
+    volumes:
+      - pgadmin:/run/pgadmin:ro
+      - database:/var/lib/postgresql/data
+      - credentials:/run/cms:ro
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-cms.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U cms -d cms"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+  cms:
+    <<: *image
+    build: .
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8000:8000"]
+    volumes:
+      - credentials:/run/cms:ro
+      - media:${MEDIA_DIR:-/media}
+    tmpfs: [/tmp]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+volumes:
+  credentials:
+  pgadmin:
+  database:
+  media:

@@ -1,0 +1,9 @@
+*
+!pyproject.toml
+!uv.lock
+!cms/
+!cms/**
+!migrations/
+!migrations/**
+**/__pycache__/
+**/*.pyc
