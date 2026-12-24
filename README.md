@@ -1,6 +1,6 @@
 # OpenPsy CMS
 
-Self-hosted site editor for independent practices. One installation serves one domain. FastAPI, PostgreSQL 17 and Alembic run without an external publishing service. The UI is in Russian. Licensing is pending. See [LICENSE](LICENSE) before distribution.
+Self-hosted site editor for independent practices. One installation serves one domain. FastAPI, PostgreSQL 17 and Alembic run without an external publishing service. The UI is in Russian. Licensed under [AGPL-3.0-only](LICENSE).
 
 ## Start locally in three commands
 
@@ -109,3 +109,17 @@ uv run uvicorn cms.main:app --host 127.0.0.1 --no-proxy-headers
 ```
 
 For the last command use native connection settings as described above. Application modules live in `cms/`, the first migration in `migrations/versions/0001_initial_core.py` and integration tests in `tests/`.
+
+## Licensing
+
+OpenPsy CMS is available under the GNU Affero General Public License, version 3 only
+(SPDX identifier `AGPL-3.0-only`). See [LICENSE](LICENSE) for the full terms.
+
+If you run a modified version that supports remote interaction, prominently offer
+its network users free access to the corresponding source for that version.
+Keep deployment secrets and private site data outside the source tree.
+
+The copyright holders may offer separate commercial terms in the future for code
+they have the rights to license. This repository grants no additional commercial
+exception. Contributors retain their copyright. Any alternative licensing of
+their contributions requires the necessary rights or separate permission.
