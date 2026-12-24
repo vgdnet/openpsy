@@ -1,0 +1,6 @@
+# Use the verified local Docker image. Supply the complete revision in the shell.
+services:
+  cms:
+    build: !reset null
+    image: openpsy:${OPENPSY_REVISION:?Set OPENPSY_REVISION to the verified Git SHA}
+    pull_policy: never

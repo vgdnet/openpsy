@@ -46,6 +46,37 @@ location / {
 
 Use one application worker per instance for in-memory IP limits. Keep admin and API routes behind appropriate access controls. Test `/health/ready`, `/robots.txt` and `/sitemap.xml` before changing traffic.
 
+## Use a verified image from CI
+
+A push to the upstream project is checked by an isolated external builder.
+Look for the **OpenPsy / tests and image** commit status. CI checks the code,
+runs the test suite against a temporary PostgreSQL 17 database, starts the
+resulting read-only image and verifies its compressed Docker archive.
+A successful check does not deploy the site.
+
+For a private delivery, use the matching source checkout and the trusted build
+directory containing `manifest.json`, `SHA256SUMS`, `image.id` and `image.tar.gz`.
+Confirm the approved revision and digest against an independent trusted record.
+Use this procedure only for a PASS build. Prepare the site environment as above.
+The following example uses the standalone port. For the TLS proxy, insert
+`compose.proxy.yml` between the two Compose files.
+
+```sh
+export OPENPSY_REVISION="$(git rev-parse HEAD)"
+export COMPOSE_FILE=compose.yml:compose.image.yml
+(
+  set -eu
+  cd "${BUNDLE:?Set BUNDLE to a trusted build directory}"
+  sha256sum --check SHA256SUMS
+  docker load -i image.tar.gz
+  test "$(docker image inspect "openpsy:$OPENPSY_REVISION" --format '{{.Id}}')" = "$(cat image.id)"
+  test "$(docker image inspect "openpsy:$OPENPSY_REVISION" --format '{{index .Config.Labels "org.opencontainers.image.revision"}}')" = "$OPENPSY_REVISION"
+) && docker compose up -d --no-build
+```
+
+Keep the previous source revision, verified image and database and media
+backup for rollback. Repeat verification for each update.
+
 ## Publish from Markdown
 
 [OpenAPI JSON](http://localhost:8000/openapi.json) and [interactive docs](http://localhost:8000/docs) describe the public connector contract. The interactive viewer may load assets from a CDN. The API itself works offline. Any client can send raw bytes. No connector account or vault access is required.
