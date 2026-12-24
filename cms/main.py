@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
+from cms import accounts
 from cms.content import parse_note, published, revision, save
 from cms.db import ROOT, config, digest, lifespan
 from cms.media import upload
@@ -32,6 +33,7 @@ def create():
             request.url.path.startswith(
                 (
                     "/admin",
+                    "/my-account",
                     "/api",
                     "/health",
                     "/docs",
@@ -61,6 +63,9 @@ def create():
     def editor():
         return FileResponse(ROOT / "cms/admin.html")
 
+    app.state.account_limit = limiter()
+    app.include_router(accounts.router)
+    app.include_router(accounts.manage)
     app.mount("/static", StaticFiles(directory=ROOT / "cms/static"))
     app.post("/admin/login", dependencies=[Depends(limiter())], include_in_schema=False)(login)
     admin = APIRouter(prefix="/admin", dependencies=[Depends(owner)], include_in_schema=False)

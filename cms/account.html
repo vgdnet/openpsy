@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Личный кабинет</title><link rel="stylesheet" href="/static/account.css">
+<script defer src="/static/account.js"></script></head>
+<body><header><a href="/">← На главную</a><span>Личный кабинет</span></header>
+<main>
+<section hidden id="auth"><small>Личный кабинет</small><h1>Вход</h1>
+<p>Используйте логин и пароль, которые вам передал владелец сайта.</p>
+<form id="login">
+<label>Логин<input name="username" required autocomplete="username" autocapitalize="none" maxlength="48"></label>
+<label>Пароль<input type="password" name="password" required autocomplete="current-password" maxlength="256"></label>
+<button>Войти</button></form></section>
+<section hidden id="dashboard">
+<small id="username"></small><h1>Мой профиль</h1>
+<form id="profile"><label>Как к вам обращаться<input name="display_name" autocomplete="nickname" maxlength="80"></label>
+<button>Сохранить имя</button></form>
+<details><summary>Изменить пароль</summary>
+<form id="password">
+<label>Текущий пароль<input type="password" name="current" required autocomplete="current-password" maxlength="256"></label>
+<label>Новый пароль · от 12 символов<input type="password" name="password" minlength="12" maxlength="256" required autocomplete="new-password"></label>
+<p>После смены пароля потребуется снова войти на всех устройствах.</p>
+<button>Сменить пароль</button></form></details>
+<button id="logout">Выйти из кабинета</button></section>
+<output role="status">Загрузка…</output>
+</main></body></html>

@@ -152,3 +152,28 @@ $('#pages').onclick=action(pages);
 $('#requests').onclick=action(async()=>{begin('Заявки');for(const r of await api('requests'))node(panel,'p',r.created.slice(0,10)+' · '+r.contact)});
 for(const [id,[name]] of Object.entries(groups))button($('nav'),name,()=>tab(id));
 api('settings').then(open).catch(()=>{});
+
+$('#members').onclick=action(showMembers);
+async function showMembers(){
+ const rows=await api('members');
+ begin('Пользователи');
+ node(panel,'p','Вход в личный кабинет по адресу /my-account/. Передайте временный пароль лично и попросите сменить его после входа.');
+ const form=node(panel,'form');
+ const login=node(node(form,'label','Логин · 3–48 символов, строчные латинские буквы и цифры'),'input');
+ login.required=true;login.pattern='[a-z0-9]{3,48}';login.autocomplete='off';
+ const pass=node(node(form,'label','Временный пароль · от 12 символов'),'input');
+ pass.type='password';pass.required=true;pass.minLength=12;pass.maxLength=256;pass.autocomplete='new-password';
+ node(form,'button','Создать кабинет','primary');
+ form.onsubmit=action(async()=>{
+  await api('members','POST',{username:login.value,password:pass.value});
+  form.reset();await showMembers();notify('Кабинет создан');
+ });
+ for(const row of rows){
+  const item=node(panel,'p',row.username+' ');
+  if(row.enabled)button(item,'Отключить',async()=>{
+   if(!confirm('Отключить '+row.username+' и завершить все сеансы? Включить обратно из панели нельзя.'))return;
+   await api('members/'+row.username+'/disable','POST');await showMembers();
+  });
+  else node(item,'small','Доступ отключён');
+ }
+}

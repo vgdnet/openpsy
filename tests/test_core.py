@@ -224,3 +224,52 @@ def test_dump_restore(site, db, tmp_path):
                 )
         finally:
             conn.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(sql.Identifier(name)))
+
+
+def test_members(site):
+    c, _ = site
+    root = "/my-account/"
+    data = {"username": "member", "password": secrets.token_urlsafe(18)}
+    assert c.post("/admin/members", json=data).status_code == 200
+    assert c.post("/admin/members", json=data).status_code == 409
+    assert c.get("/admin/members").json() == [{"username": "member", "enabled": True}]
+    assert root in c.get("/").text
+    assert root not in c.get("/sitemap.xml").text
+    assert "noindex" in c.get(root).headers["x-robots-tag"]
+    c.cookies.clear()
+    assert c.post("/admin/members", json=data).status_code == 401
+    assert c.get(root + "profile").status_code == 401
+    assert c.post(root + "login", json=data, headers={"X-CMS": "0"}).status_code == 403
+    result = c.post(root + "login", json=data)
+    assert result.status_code == 200
+    assert "HttpOnly" in result.headers["set-cookie"]
+    assert c.get("/admin/settings").status_code == 401
+    assert c.get(root + "profile").json() == {"username": "member", "display_name": ""}
+    assert c.post(root + "profile", json={"display_name": "Ира"}).status_code == 200
+    assert c.get(root + "profile").json()["display_name"] == "Ира"
+    before = dict(c.cookies)
+    new = secrets.token_urlsafe(16)
+    assert (
+        c.post(root + "password", json={"current": data["password"], "password": new}).status_code
+        == 200
+    )
+    c.cookies.update(before)
+    assert c.get(root + "profile").status_code == 401
+    assert c.post(root + "login", json=data).status_code == 401
+    data["password"] = new
+    assert c.post(root + "login", json=data).status_code == 200
+    assert c.post(root + "logout").status_code == 200
+    assert c.get(root + "profile").status_code == 401
+
+
+def test_disable_member(site):
+    c, _ = site
+    data = {"username": "visitor", "password": secrets.token_urlsafe(20)}
+    assert c.post("/admin/members", json=data).status_code == 200
+    assert c.post("/my-account/login", json=data).status_code == 200
+    assert c.post("/admin/members/visitor/disable").status_code == 200
+    assert c.get("/my-account/profile").status_code == 401
+    assert c.get("/admin/settings").status_code == 200
+    for _ in range(14):
+        assert c.post("/my-account/login", json={}).status_code == 422
+    assert c.post("/my-account/login", json=data).status_code == 429

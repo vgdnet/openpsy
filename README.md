@@ -154,3 +154,15 @@ The copyright holders may offer separate commercial terms in the future for code
 they have the rights to license. This repository grants no additional commercial
 exception. Contributors retain their copyright. Any alternative licensing of
 their contributions requires the necessary rights or separate permission.
+
+### Личный кабинет
+
+Владелец создаёт учётную запись в разделе «Пользователи» панели /admin/.
+Открытой регистрации нет. На /my-account/ пользователь входит по логину
+и паролю, меняет отображаемое имя и пароль, завершает сеанс. Передавайте
+первый пароль лично и попросите пользователя сразу заменить его.
+Смена пароля завершает все сеансы пользователя. Отключение учётной записи
+сохраняет профиль и блокирует вход. Срок сеанса составляет восемь часов.
+Сеансы посетителей отделены от администрирования и исключены из резервной копии.
+Путь /my-account/ зарезервирован. Перед обновлением проверьте отсутствие
+одноимённой страницы или перенаправления.

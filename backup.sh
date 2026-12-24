@@ -9,7 +9,7 @@ dir=$2
 case "$1" in
 backup)
   mkdir -- "$dir"
-  docker compose exec -T db pg_dump -U cms -d cms --no-owner --no-acl -Fc > "$dir/db.dump"
+  docker compose exec -T db pg_dump --exclude-table-data=public.member_sessions -U cms -d cms --no-owner --no-acl -Fc > "$dir/db.dump"
   docker compose exec -T cms python -m cms.archive backup > "$dir/media.tar"
   (cd "$dir" && sha256sum db.dump media.tar > SHA256SUMS)
   ;;

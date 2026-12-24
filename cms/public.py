@@ -62,7 +62,7 @@ def document(p, s, rows, origin, index):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title>{head}<link rel="stylesheet" href="/static/core.css"></head>
 <body class="{b.theme} {b.fonts}" style="--accent:{b.accent}" data-counter="{seo.metrika}">
-<header><a href="/">{logo}{e(b.name)}</a><span>{e(b.subtitle)}</span><nav>{links(n.menu)}</nav></header>
+<header><a href="/">{logo}{e(b.name)}</a><span>{e(b.subtitle)}</span><nav>{links(n.menu)} <a href="/my-account/">Личный кабинет</a></nav></header>
 <main>{hero}<h1>{e(p["title"])}</h1>{render(p["body"], targets)}{extra}</main>
 <footer><nav>{links(n.footer)}</nav><div class="legal">{e(b.footer)}
 {e(legal.details)}

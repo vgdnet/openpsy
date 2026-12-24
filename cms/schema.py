@@ -109,7 +109,16 @@ class External(Page):
 
 
 def reserved(path):
-    return path.split("/")[1] in {"admin", "api", "media", "static", "health", "search", "forms"}
+    return path.split("/")[1] in {
+        "my-account",
+        "admin",
+        "api",
+        "media",
+        "static",
+        "health",
+        "search",
+        "forms",
+    }
 
 
 def active(path, settings):
