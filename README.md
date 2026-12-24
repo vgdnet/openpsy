@@ -1,4 +1,4 @@
-# White Label CMS
+# OpenPsy CMS
 
 Self-hosted site editor for independent practices. One installation serves one domain. FastAPI, PostgreSQL 17 and Alembic run without an external publishing service. The UI is in Russian. Licensing is pending. See [LICENSE](LICENSE) before distribution.
 

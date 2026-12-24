@@ -17,7 +17,7 @@ from cms.security import bearer, fingerprint, limiter, login, owner, session_nam
 
 
 def create():
-    app = FastAPI(title="White Label CMS", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="OpenPsy CMS", version="0.1.0", lifespan=lifespan)
 
     def pool():
         return app.state.pool
